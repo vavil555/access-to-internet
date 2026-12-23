@@ -1,13 +1,13 @@
 # Access to Internet
 
-Windows (WinDivert, прозрачный перехват без изменения системного прокси) и Android (VpnService): доступ к сайтам, которые не открываются напрямую. Версия 2.0.0.
+Windows (WinDivert, прозрачный перехват без изменения системного прокси) и Android (VpnService): доступ к сайтам, которые не открываются напрямую. Версия 2.0.1.
 
 ## Скачать
 
 Последняя версия: https://github.com/vavil555/access-to-internet/releases/latest
 
 - **Windows:** `Access-to-Internet-Windows.zip` — распаковать в папку и запустить `Access to Internet.exe` (приложение само запросит права администратора). Внутри архива exe, WinDivert и README.
-- **Android:** `Access-to-Internet.apk` — открыть на телефоне и установить (Android 10 и новее).
+- **Android:** `Access-to-Internet.apk` — открыть на телефоне и установить (Android 10 и новее). В приложении есть кнопка «Применить в Telegram»: включает VPN (если нужно) и открывает в Telegram окно подтверждения SOCKS5-прокси `127.0.0.1:<порт>`; настройки Telegram меняются только после подтверждения пользователем.
 
 В GitHub Releases только эти два файла.
 
