@@ -1,19 +1,25 @@
 # Access to Internet
 
-Windows (WinDivert, прозрачный перехват без изменения системного прокси) и Android (VpnService): доступ к сайтам, которые не открываются напрямую.
+Windows (WinDivert, прозрачный перехват без изменения системного прокси) и Android (VpnService): доступ к сайтам, которые не открываются напрямую. Версия 2.0.0.
 
 ## Скачать
 
 Последняя версия: https://github.com/vavil555/access-to-internet/releases/latest
 
-- **Windows:** `Access-to-Internet-1.9.1-Windows.zip` — распаковать и запустить `Access to Internet.exe` (приложение само запросит права администратора). Внутри архива exe, WinDivert и README.
-- **Android:** `Access-to-Internet-1.0.3.apk` (versionCode 4) и инструкция `Access-to-Internet-1.0.3-Android-README.txt`.
+- **Windows:** `Access-to-Internet-Windows.zip` — распаковать в папку и запустить `Access to Internet.exe` (приложение само запросит права администратора). Внутри архива exe, WinDivert и README.
+- **Android:** `Access-to-Internet.apk` — открыть на телефоне и установить (Android 10 и новее).
+
+В GitHub Releases только эти два файла.
 
 ## Обновления
 
-- **Windows:** кнопка «Проверить обновления…» читает `https://github.com/vavil555/access-to-internet/releases/latest/download/update.json`, скачивает файлы из Releases, проверяет SHA256 и заменяет их в папке программы. В `update.json` указываются `version` и `files` (`name`, `url`, `sha256`).
-- **Android:** кнопка «Проверить обновления» в приложении читает `https://github.com/vavil555/access-to-internet/releases/latest/download/android-update.json`, скачивает APK из Releases, проверяет SHA256 и запускает системную установку. В `android-update.json` указываются `version` и `files` (`name`, `url`, `sha256`).
+Манифесты обновления лежат в скрытой папке `.updater` репозитория, чтобы не занимать ассеты релиза:
+
+- **Windows:** `https://raw.githubusercontent.com/vavil555/access-to-internet/main/.updater/update.json` — кнопка «Проверить обновления…» скачивает `Access-to-Internet.exe`, проверяет SHA256 и заменяет файлы в папке программы.
+- **Android:** `https://raw.githubusercontent.com/vavil555/access-to-internet/main/.updater/android-update.json` — кнопка «Проверить обновления» скачивает APK из Releases, проверяет версию, SHA256 и сигнатуру ZIP, запускает системный установщик.
 
 ## Примечание
 
 WinDivert может определяться антивирусами (например, Kaspersky Free) как RiskTool — это штатный драйвер прозрачного перехвата. При ручной загрузке архива антивирус может предложить подтвердить загрузку; автообновление скачивает только exe и антивирусом не блокируется.
+
+APK подписан собственным ключом и не публикуется в Google Play, поэтому при установке Android с включённой Play Защитой может показать предупреждение о неизвестном разработчике («Play Защита никогда не проверяла приложение этого разработчика»). Это стандартная проверка Google для приложений вне Play Маркета, а не признак вируса. Полностью убрать это предупреждение на всех телефонах можно только публикацией в Google Play или регистрацией разработчика в Google; на телефоне его можно обойти, отключив проверку приложений Play Защитой на время установки (Google Play → Play Защита → Настройки) или установив APK через adb. Приложение не запрашивает root и не меняет системные настройки.
