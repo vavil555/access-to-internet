@@ -1,10 +1,10 @@
 {
-  "version": "2.0.1",
+  "version": "2.0.2",
   "files": [
     {
       "name": "Access to Internet.apk",
-      "url": "https://github.com/vavil555/access-to-internet/releases/download/v2.0.1/Access-to-Internet.apk",
-      "sha256": "657966B983DE3AFA68ECD2586EF9E69209F3D50711E7086B30C2BF8E4766EF44"
+      "url": "https://github.com/vavil555/access-to-internet/releases/download/v2.0.2/Access-to-Internet.apk",
+      "sha256": "99850404C945BBC48FA53E74F5A1E36F0EBD8DCF1DD51231513220037E0E448F"
     }
   ]
 }
