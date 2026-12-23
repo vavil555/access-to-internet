@@ -7,14 +7,12 @@ Windows (WinDivert, прозрачный перехват без изменен�
 Последняя версия: https://github.com/vavil555/access-to-internet/releases/latest
 
 - **Windows:** `Access-to-Internet-1.9.1-Windows.zip` — распаковать и запустить `Access to Internet.exe` (приложение само запросит права администратора). Внутри архива exe, WinDivert и README.
-- **Android:** `Access-to-Internet-1.9.1.apk` и инструкция `Access-to-Internet-1.9.1-Android-README.txt`.
+- **Android:** `Access-to-Internet-1.0.3.apk` (versionCode 4) и инструкция `Access-to-Internet-1.0.3-Android-README.txt`.
 
 ## Обновления
 
-Windows-версия проверяет обновления кнопкой «Проверить обновления…» по адресу:
-`https://github.com/vavil555/access-to-internet/releases/latest/download/update.json`
-
-Файлы скачиваются из Releases, проверяются по SHA256 и заменяются в папке программы. В `update.json` указываются `version` и `files` (`name`, `url`, `sha256`).
+- **Windows:** кнопка «Проверить обновления…» читает `https://github.com/vavil555/access-to-internet/releases/latest/download/update.json`, скачивает файлы из Releases, проверяет SHA256 и заменяет их в папке программы. В `update.json` указываются `version` и `files` (`name`, `url`, `sha256`).
+- **Android:** кнопка «Проверить обновления» в приложении читает `https://github.com/vavil555/access-to-internet/releases/latest/download/android-update.json`, скачивает APK из Releases, проверяет SHA256 и запускает системную установку. В `android-update.json` указываются `version` и `files` (`name`, `url`, `sha256`).
 
 ## Примечание
 
