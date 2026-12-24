@@ -1,10 +1,10 @@
 {
-  "version": "2.0.3",
+  "version": "2.1.0",
   "files": [
     {
       "name": "Access to Internet.exe",
       "url": "https://raw.githubusercontent.com/vavil555/access-to-internet/main/.updater/Access-to-Internet.exe",
-      "sha256": "8ACA335ECD29FBD4F4267A8F0EFEF0D3285FDF2E0EE3A84C14E1780DBD396B9A"
+      "sha256": "348A692BB1A07DBED596E9A0E8A0B05C3B40060B521F1513FA52CDC3DB633C4C"
     }
   ]
 }
