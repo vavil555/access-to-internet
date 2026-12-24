@@ -3314,3 +3314,129 @@ DNS проблему не решали.
   `AmneziaVPN-service`, `AmneziaVPN`) не затрагивался; настройки Windows не
   изменялись. Изменения закоммичены в ветку `access-ciadpi` репозитория
   `tms-work`.
+
+## 2.3.0 (2026-12-24) — Access to Internet: прозрачный HTTP→HTTPS-апгрейд порта 80 (Windows и Android)
+
+Ветка `access-ciadpi` в `tms-work` (базовый коммит `c2130b6`). Единая версия
+2.3.0 для Windows и Android. Причина сбоя каталогов HD Videobox / Kinokong
+через Access VPN: приложение запрашивает `http://kinokong.es/serialo/` по
+порту 80. Через российский dark-proxy открытый HTTP перехватывается
+провайдером: прокси возвращает `302 Location: http://lawfilter.ertelecom.ru`
+вместо страницы сайта (HTTPS при этом работает: главная 200, 502 679 B;
+`/serialo/` 200, 213 282 B; `/serialo/page/2/` 200, 210 723 B / 15 тайтлов).
+На Windows и Android в Access добавлен прозрачный HTTP→HTTPS-апгрейд для
+порта 80 на сайты из проксируемых маршрутов (кроме RuTracker, у которого
+сохранён прежний 301 на https://):
+
+- при первом запросе клиента на порт 80 читается начало HTTP-запроса; если
+  заголовок полный, через тот же маршрут (сначала тот же прокси, затем
+  резервные; `HTTPS_PROXY` пропускается) открывается туннель к `host:443`,
+  поверх него TLS, запрос переписывается в origin-form с `Connection: close`
+  (заголовки прокси/keep-alive убираются, тело запроса пересылается), ответ
+  сайта возвращается клиенту как есть;
+- если данные не похожи на HTTP, HTTPS не ответил или произошла ошибка,
+  приложение отдаёт прежний туннель на порт 80 с уже прочитанными байтами;
+  неудачный домен запоминается на 5 минут (`tlsUpgradeFailUntil` на Android,
+  `_tlsUpgradeFails` на Windows) и апгрейд для него временно не пробуется;
+- Android: `handleSocks5` в `ProxyEngine.java` (путь hev-socks5-tunnel);
+- Windows: `TryUpgradeHttpToHttps` в `HandlePlainHttp` (`ProxyEngine.cs`) —
+  и для прозрачного перехвата WinDivert, и для HTTP-прокси;
+- прочие требования сохранены: прозрачный WinDivert без изменения системного
+  прокси/настроек браузера, многоисточниковый поиск/проверка/дедупликация/
+  фолбэк прокси, AmneziaVPN и его адаптеры не затрагиваются.
+- Версии: `AssemblyInfo.cs` 2.3.0.0, футер `MainForm.cs` —
+  `Access to Internet 2.3.0 · Windows`; Android `AndroidManifest.xml` —
+  versionCode 11 / versionName 2.3.0, `MainActivity.java` —
+  `VERSION_NAME="2.3.0"`, `build-access-android.py` — 11 / 2.3.0.
+- Документация: `access-win\README.txt` 60 341 B SHA256
+  `26BE2C4ED7D00835031E7C99FF5A92ABCC727D81504D1C1F496310345FE5AABD`
+  (версия 2.3.0, раздел о HTTP→HTTPS-апгрейде, changelog 2.3.0);
+  `access-android\README.txt` 50 578 B SHA256
+  `95B069DA45B3FBF0009543306CAA4F434E46B6A01A1C63351FCE8AD9F58E3A20`
+  (2.3.0/versionCode 11, changelog 2.3.0, 128 проверок CoreTest). Рантайм:
+  `Access to Internet - Android README.txt` и `Windows\README.txt` совпадают
+  с исходниками.
+- Проверки Windows:
+  - `--selftest 18082` (временный exe `access-win-230.exe`, 1 049 600 B):
+    exit 0, `RESULT: OK`; `updater: ... current=2.3.0`,
+    `ciadpi: version=0.17.3 ... exe/embedded/license/manifest/orderFirst/display=True`,
+    `engine: ... ciadpiRunning=True ciadpiPort=18083`,
+    `Antizapret Kinokong HTTP upgrade (http://kinokong.es/serialo/):
+    HTTP 200 (81083 байт, 1577 мс)`, `YouTube 204` (TLS 1.3, 154 мс),
+    `YouTube watch` HTTP 200 (65 884 B, 378 мс), SOCKS5-проверки — OK;
+    в логе `Прозрачно: kinokong.es:80 → 152.232.72.251:9827`.
+  - Финальный exe 2.3.0: `build-access-win.py` — 1 049 600 B, SHA256
+    `15F30A3B5D31C770A423C4C25627A81B23CDEECD2D10FB222A8E131D6EEDB903`.
+  - E2E с правами администратора (WinDivert, финальный exe 2.3.0):
+    `browser.exe -sS --max-time 40 http://kinokong.es/serialo/` — HTTP 200,
+    189 030 B, без lawfilter; в `app.log`:
+    `Прозрачно: kinokong.es:80 → 193.8.56.216:9671`.
+  - Реестр Windows не изменился: `ProxyEnable=0`,
+    `ProxyServer=127.0.0.1:10808`, `AutoConfigURL=` до и после.
+  - После E2E Access to Internet 2.3.0 запущен с правами администратора
+    (`--minimized`): Access PID 20308 (127.0.0.1:18080), ciadpi PID 17364
+    (127.0.0.1:18081), прозрачный перехват TCP 80/443 включён; браузер
+    пользователя и настройки Windows не затрагивались.
+- Android:
+  - `CoreTest` (JVM): `RESULT: OK (128 проверок)`; добавлены проверка
+    маршрута `kinokong.es` (ANTIZAPRET) и живая проверка
+    `kinokong.es:80 → HTTPS-апгрейд (каталог сериалов) — HTTP/1.1 200 OK,
+    991 мс` (без lawfilter).
+  - APK 2.3.0 собран (`build-access-android.py`): 1 476 257 B, SHA256
+    `5FA45F5F3CD7F8A7D9C709AA972A2D9DE101E8D12121073D2015A87AD3BFA54D`;
+    `aapt2`: package `com.accessinternet.vpn`, versionCode 11, versionName
+    2.3.0, label `Access to Internet`, minSdk 29, targetSdk 34; подпись v3,
+    CN `Access to Internet`. Установлен на Infinix X676C (Android 12, SDK 31)
+    поверх 2.2.0 с сохранением настроек и разрешения VPN; Access VPN активен
+    (PID 20599, tun0 198.18.0.1/32), в окне «Access to Internet 2.3.0 · Android».
+  - Живая проверка на телефоне: «Проверить доступ» — 6 из 6 (RuTracker HTTPS,
+    YouTube, Telegram, kinozal.me, rutor.info, ya.ru). В Chrome
+    `http://kinokong.es/serialo/` открылся как KinoKong.es с каталогом сериалов
+    (тайтлы «Тринадцать торговых домов Гуанчжоу», «Могура» и др.); в logcat
+    `Маршрут: kinokong.es:80 → 152.232.72.251:9827` и
+    `Маршрут: kinokong.es:443 → ...` (порт 80 поднят до HTTPS внутри Access).
+    Приложение `com.hd.videoboxalfa` после запуска загрузило раздел «Киноконг»
+    и «Сериалы» с тайтлами (ранее — «Не удалось загрузить каталог»).
+  - Попутно на телефоне обнаружен устаревший глобальный HTTP-прокси
+    `global_http_proxy_host=127.0.0.1`, `global_http_proxy_port=8888` при
+    отсутствии слушателя на 8888: из-за него Chrome и приложение падали с
+    `ERR_PROXY_CONNECTION_FAILED` / «Не удалось загрузить каталог» даже при
+    рабочей сети. Прокси очищен штатно: `settings put global http_proxy :0`
+    (host пуст, port 0); это настройка телефона, не Access.
+  - Ограничения на стороне приложения (Access не может исправить):
+    `x.kinokongz.cam` не резолвится (NXDOMAIN, в logcat `Не удалось
+    подключиться к x.kinokongz.cam: DIRECT: Unable to resolve host`), а при
+    прокрутке списка и нажатии «Повторить загрузку» приложение не делает
+    нового запроса к kinokong.es (в logcat после сброса окна 30-секундного
+    троттлинга маршрутов нет ни одного `kinokong.es`); ошибка «Не удалось
+    загрузить каталог. Повторите попытку.» на догрузке страниц остаётся.
+- Сборка Windows: `python -I build-access-win.py`; в
+  `Access-to-Internet-Windows.zip` 8 файлов (exe, WinDivert.dll,
+  WinDivert64.sys, WinDivert-LICENSE.txt, WinDivert-README.txt, ciadpi.exe,
+  LICENSE-ciadpi.txt, README.txt; без settings.ini/app.log/кэша доменов),
+  `testzip` OK. ZIP: 1 017 316 B, SHA256
+  `19A0737D36B66911ACEE7CB3F12DB49C27B47F9699537E800D06138FB4825602`.
+- Манифесты в `Access to Internet`:
+  - `update.json` (293 B, SHA256
+    `B2C8BBA289C33F0B003DE5025775EECD3D9922DEDAD0860310A4B13CC9F64950`):
+    версия 2.3.0, exe SHA256 `15F3...D903`, raw
+    `.updater/Access-to-Internet.exe`;
+  - `android-update.json` (289 B, SHA256
+    `DE0FABDA3C47F56AA9E9A5DF9D27EE7BCDC6CC15EB29218018DCCF20793870F0`):
+    версия 2.3.0, APK SHA256 `5FA4...A54D`,
+    `releases/download/v2.3.0/Access-to-Internet.apk`.
+- GitHub (`vavil555/access-to-internet`):
+  - коммит `9a71f0e` в `main` — `.updater/Access-to-Internet.exe` (1 049 600 B,
+    SHA256 `15F30A3B5D31C770A423C4C25627A81B23CDEECD2D10FB222A8E131D6EEDB903`),
+    `.updater/update.json`, `.updater/android-update.json`; raw-файлы проверены
+    запросами (SHA256 совпали: `B2C8...4950`, `DE0F...70F0`, `15F3...D903`);
+  - релиз `v2.3.0` «Access to Internet 2.3.0» (latest, тег на `main`):
+    ассеты только два — `Access-to-Internet.apk` (1 476 257 B, sha256
+    `5fa45f5f...ad3bfa54d`) и `Access-to-Internet-Windows.zip` (1 017 316 B,
+    sha256 `19a0737d...38fb4825602`); скачанные ассеты и API-дайджесты совпали;
+  - `README.md` 2.3.0 загружен в `main` отдельным коммитом.
+- Итоговое состояние: Access to Internet 2.3.0 запущен на Windows (PID 20308,
+  ciadpi PID 17364) и на Android (PID 20599), трафик перехватывается;
+  AmneziaVPN (`amneziawg`, `AmneziaVPN-service`, `AmneziaVPN`) не
+  затрагивался; настройки Windows не изменялись. Изменения закоммичены в
+  ветку `access-ciadpi` репозитория `tms-work`.
